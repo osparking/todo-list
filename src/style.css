@@ -1,0 +1,8 @@
+#todo-list {
+  margin-left: 20px;
+}
+
+ul#list li span.doneCheck {
+  color: pink;
+  font-weight: bold;
+}

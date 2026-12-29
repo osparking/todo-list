@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>to_do_list</title>
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <div id="todo-list">
+      <h1>To-Do List</h1>
+      <div>
+        <input type="text" id="task" placeholder="New task" />
+        <button onclick="addTask()">Add</button>
+      </div>
+      <select name="filter" id="task-select" onchange="displayTasks()">
+        <option value="" disabled selected>-선택-</option>
+        <option value="all">전체</option>
+        <option value="done">완료</option>
+        <option value="not-done">미완료</option>
+      </select>
+      <ul id="list"></ul>
+      <button onclick="clearAll()">Clear All</button>
+      <p id="message"></p>
+    </div>
+    <script>
+      let tasks = [];
+      
+      function needToDisplay(done) {
+        const filter = document.getElementById("task-select").value;
+
+        if (filter === "done") {
+          return done;
+        } else if (filter === "not-done") {
+          return !done;
+        }
+        return true;
+      }
+
+      function displayTasks() {
+        let html = "";
+        for (let i = 0; i < tasks.length; i++) {
+          if (needToDisplay(tasks[i].done)) {
+            html +=
+              `<li><span class="doneCheck">${tasks[i].done ? "\u2713" : ""}</span>` +
+              `${tasks[i].task}<button onclick="removeTask(${i})">X</button>` +
+              `<button onclick="toggleDone(${i})">완료</button></li>`;
+          }
+        }
+        document.getElementById("list").innerHTML = html;
+      }
+
+      function addTask() {
+        const taskInput = document.getElementById("task");
+        const task = taskInput.value.trim();
+        if (task) {
+          tasks.push({ task: task, done: false });
+          taskInput.value = "";
+          saveTasks();
+          displayTasks();
+        }
+      }
+
+      function removeTask(index) {
+        tasks.splice(index, 1);
+        saveTasks();
+        displayTasks();
+      }
+
+      function toggleDone(index) {
+        tasks[index].done = !tasks[index].done;
+        saveTasks();
+        displayTasks();
+      }
+
+      function clearAll() {
+        tasks = [];
+        localStorage.removeItem("tasks");
+        displayTasks();
+      }
+
+      function saveTasks() {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        document.getElementById("message").textContent = "저장됨!";
+        setTimeout(() => {
+          document.getElementById("message").textContent = "";
+        }, 2000);
+      }
+
+      function loadTasks() {
+        const savedTasks = localStorage.getItem("tasks");
+        if (savedTasks) {
+          tasks = JSON.parse(savedTasks);
+          displayTasks();
+        }
+      }
+
+      loadTasks();
+    </script>
+  </body>
+</html>
