@@ -63,6 +63,7 @@
           } else {
             tasks.push({ task: task, done: false });
           }
+          tasks.sort((a, b) => a.task.localeCompare(b.task));
           taskInput.value = "";
           saveTasks();
           displayTasks();
