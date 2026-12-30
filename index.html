@@ -26,7 +26,8 @@
     </div>
     <script>
       let tasks = [];
-      
+      let editIndex = -1;
+
       function needToDisplay(done) {
         const filter = document.getElementById("task-select").value;
 
@@ -45,6 +46,7 @@
             html +=
               `<li><span class="doneCheck">${tasks[i].done ? "\u2713" : ""}</span>` +
               `${tasks[i].task}<button onclick="removeTask(${i})">X</button>` +
+              `<button onclick="editTask(${i})">수정</button>` +
               `<button onclick="toggleDone(${i})">완료</button></li>`;
           }
         }
@@ -55,7 +57,12 @@
         const taskInput = document.getElementById("task");
         const task = taskInput.value.trim();
         if (task) {
-          tasks.push({ task: task, done: false });
+          if (editIndex !== -1) {
+            tasks[editIndex].task = task;
+            editIndex = -1;
+          } else {
+            tasks.push({ task: task, done: false });
+          }
           taskInput.value = "";
           saveTasks();
           displayTasks();
@@ -66,6 +73,12 @@
         tasks.splice(index, 1);
         saveTasks();
         displayTasks();
+      }
+
+      function editTask(index) {
+        const taskInput = document.getElementById("task");
+        taskInput.value = tasks[index].task;
+        editIndex = index;
       }
 
       function toggleDone(index) {
